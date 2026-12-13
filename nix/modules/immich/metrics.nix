@@ -21,9 +21,16 @@ in
       # Changes Immich's pod: only while Alloy is there to scrape it
       (lib.mkIf config.homelab.alloy.enable {
         homelab.kubernetes.submodules.instances.immich.args = {
+          # Alloy gets in through the policies of the monitors below, nobody else
           ports = {
-            metrics-api = 8081;
-            metrics-ms = 8082;
+            metrics-api = {
+              containerPort = 8081;
+              from = [ ];
+            };
+            metrics-ms = {
+              containerPort = 8082;
+              from = [ ];
+            };
           };
           container.env.IMMICH_TELEMETRY_INCLUDE.value = "all";
           # v3.4.2 binds the exporters to IMMICH_HOST, `::` when unset, and then answers every request with 400

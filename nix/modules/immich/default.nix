@@ -63,8 +63,6 @@ in
         ports = {
           web = 2283;
         };
-        # Other pods reach the API alone; ports added beside it (metrics.nix) get policies of their own
-        policyPorts = [ "web" ];
         container = {
           image = images."ghcr.io/immich-app/immich-server".ref;
           imagePullPolicy = "Never";
