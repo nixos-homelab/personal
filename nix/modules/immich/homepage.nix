@@ -40,6 +40,7 @@ in
         })
       ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "immich" ];
     homelab.homepage = {
       sections.Personal.enable = lib.mkDefault true;
       services.Personal.Immich = {
@@ -57,7 +58,6 @@ in
         ];
       };
       envFrom = [ { secretRef.name = "immich-api-key"; } ];
-      allowEgress = [ "immich" ];
     };
   };
 }

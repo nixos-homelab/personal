@@ -19,12 +19,6 @@ in
 {
   options.homelab.imap-backup = {
     enable = lib.mkEnableOption "imap-backup";
-    schedule = lib.mkOption {
-      description = "Cronjob notation of when the imap-backup should run";
-      type = lib.types.nullOr lib.types.str;
-      default = "10 3 * * *";
-      example = "10 3 * * *";
-    };
     accounts = lib.mkOption {
       description = "Attrset of named accounts to back up";
       type = lib.types.attrsOf (
@@ -143,7 +137,7 @@ in
         submodules.instances.imap-backup = {
           submodule = "cronjob";
           args = {
-            inherit (cfg) schedule;
+            schedule = lib.mkDefault "10 3 * * *";
             allowEgress = [ "internet" ];
             container = {
               image = images."ghcr.io/joeyates/imap-backup".ref;
