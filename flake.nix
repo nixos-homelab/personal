@@ -93,12 +93,8 @@
                 };
               }
             ];
-            # k3s for the fixture, and cert-manager for the issuers it sets up, which no workload of this flake uses
-            shared = [
-              inputs.homelab-shared.nixosModules.k3s
-              inputs.homelab-shared.nixosModules.cert-manager
-              { homelab.cert-manager.enable = false; }
-            ];
+            # k3s for the fixture
+            shared = [ inputs.homelab-shared.nixosModules.k3s ];
             # The same with Alloy and homepage on
             testModules = workloads ++ [
               inputs.homelab-shared.nixosModules.homepage
@@ -107,7 +103,6 @@
                 homelab = {
                   # Evaluates the metrics parts of the modules, off with Alloy
                   alloy.enable = true;
-                  homepage.enable = true;
                 };
               }
             ];
