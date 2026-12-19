@@ -50,7 +50,7 @@ in
       ];
     };
     homelab.cluster.backup.volumes.immich.immich = [ "/library" ];
-    homelab.redis.databases.immich = lib.mkDefault "1";
+    homelab.redis.databases.immich.index = lib.mkDefault 1;
     homelab.kubernetes.submodules.instances.immich = {
       submodule = "workload";
       args = {
@@ -73,7 +73,7 @@ in
             };
             DB_URL.value = "postgresql://immich:$(DATABASE_PASSWORD)@postgresql.postgresql:5432/immich";
             REDIS_HOSTNAME.value = "redis.redis";
-            REDIS_DBINDEX.value = config.homelab.redis.databases.immich;
+            REDIS_DBINDEX.value = toString config.homelab.redis.databases.immich.index;
           };
           # A first start migrates the database, which can outlast the liveness probe on a busy node
           startupProbe = {
