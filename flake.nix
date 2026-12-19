@@ -4,6 +4,7 @@
     systems.url = "github:nix-systems/default-linux";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:denful/import-tree";
     kube-generators.url = "github:farcaller/nix-kube-generators";
     setup-secrets = {
       url = "github:andsens/nixos-setup-secrets";
@@ -19,6 +20,7 @@
       inputs.setup-secrets.follows = "setup-secrets";
       inputs.kube-generators.follows = "kube-generators";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-storage = {
       url = "github:nixos-homelab/storage";
@@ -30,6 +32,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-monitoring = {
       url = "github:nixos-homelab/monitoring";
@@ -41,6 +44,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-storage.follows = "homelab-storage";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     docs = {
       url = "github:andsens/nix-docs";
@@ -58,33 +62,26 @@
     }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } (
       {
-        flake-parts-lib,
+        config,
         self,
         inputs,
         lib,
         ...
       }:
       let
-        inherit (flake-parts-lib) importApply;
+        features = lib.attrValues config.homelab.features;
       in
       {
+        imports = [
+          ./nix/features.nix
+          (inputs.import-tree ./nix/modules)
+        ];
         systems = import systems;
-        flake = {
-          lib = {
-            importsApply = map (path: importApply path { inherit self inputs; });
-          };
-          nixosModules = {
-            syncthing = importApply ./nix/modules/syncthing { inherit self inputs; };
-            homepage = importApply ./nix/modules/homepage { inherit self inputs; };
-            imap-backup = importApply ./nix/modules/imap-backup { inherit self inputs; };
-            immich = importApply ./nix/modules/immich { inherit self inputs; };
-          };
-        };
         perSystem =
           { pkgs, lib, ... }:
           let
             # Every module of this flake on, with the PostgreSQL and Redis that Immich asserts on
-            workloads = lib.attrValues self.nixosModules ++ [
+            workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
               inputs.homelab-storage.nixosModules.redis
               {
@@ -101,8 +98,15 @@
                 };
               }
             ];
+            # k3s for the fixture, and cert-manager for the issuers it sets up, which no workload of this flake uses
+            shared = [
+              inputs.homelab-shared.nixosModules.k3s
+              inputs.homelab-shared.nixosModules.cert-manager
+              { homelab.cert-manager.enable = false; }
+            ];
             # The same with Alloy and homepage on
             testModules = workloads ++ [
+              inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
               {
                 homelab = {
@@ -130,7 +134,7 @@
               config =
                 (inputs.nixpkgs.lib.nixosSystem {
                   modules =
-                    lib.attrValues inputs.homelab-shared.nixosModules
+                    shared
                     ++ testModules
                     ++ [
                       inputs.homelab-monitoring.nixosModules.grafana
@@ -162,7 +166,7 @@
                 inherit
                   (inputs.nixpkgs.lib.nixosSystem {
                     modules =
-                      lib.attrValues (lib.removeAttrs inputs.homelab-shared.nixosModules [ "homepage" ])
+                      shared
                       ++ workloads
                       ++ map (p: inputs.homelab-monitoring.nixosModules."${p}-contract") [
                         "alloy"
@@ -212,7 +216,7 @@
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
-                modules = lib.attrValues self.nixosModules;
+                modules = features;
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/personal/blob/main";
                 prefixGroups = {
