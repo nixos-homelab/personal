@@ -7,13 +7,19 @@ let
   cfg = config.homelab.imap-backup;
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.imap-backup.alerts.enable = lib.mkOption {
     description = "Whether Grafana alerts when imap-backup hasn't succeeded for a day.";
     type = lib.types.bool;
-    default = cfg.enable && config.homelab.alloy.enable && config.homelab.grafana.alerting.enable;
+    default =
+      config.homelab.imap-backup.enable
+      && config.homelab.alloy.present
+      && config.homelab.grafana.alerting.enable;
     defaultText = lib.literalExpression ''
-      config.homelab.imap-backup.enable && config.homelab.alloy.enable && config.homelab.grafana.alerting.enable
+      config.homelab.imap-backup.enable && config.homelab.alloy.present && config.homelab.grafana.alerting.enable
     '';
   };
   config = lib.mkIf cfg.alerts.enable {

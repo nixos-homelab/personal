@@ -9,17 +9,17 @@ let
   cfg = config.homelab.immich;
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.immich.metrics.enable = lib.mkOption {
     description = "Whether Alloy scrapes Immich's metrics.";
     type = lib.types.bool;
-    default = config.homelab.alloy.enable;
-    defaultText = lib.literalExpression "config.homelab.alloy.enable";
+    default = config.homelab.alloy.present;
+    defaultText = lib.literalExpression "config.homelab.alloy.present";
   };
   config = lib.mkIf (cfg.enable && cfg.metrics.enable) (
     lib.mkMerge [
       # Changes Immich's pod: only while Alloy is there to scrape it
-      (lib.mkIf config.homelab.alloy.enable {
+      (lib.mkIf config.homelab.alloy.present {
         homelab.kubernetes.submodules.instances.immich.args = {
           # Alloy gets in through the policies of the monitors below, nobody else
           ports = {

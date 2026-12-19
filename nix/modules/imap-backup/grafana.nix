@@ -3,7 +3,7 @@
 { inputs, ... }:
 { config, lib, ... }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [ inputs.homelab-monitoring.nixosModules.grafana-contract ];
   config.homelab.grafana.home.areas.personal = {
     color = "#5794f2";
     namespaces = lib.mkIf config.homelab.imap-backup.enable [ "imap-backup" ];

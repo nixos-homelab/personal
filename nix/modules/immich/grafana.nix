@@ -9,15 +9,20 @@ let
   j = ''namespace="immich"'';
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.immich.grafana.enable = lib.mkOption {
     description = "Whether the Workload dashboard has Immich's rows.";
     type = lib.types.bool;
     default =
-      cfg.enable && cfg.metrics.enable && config.homelab.alloy.enable && config.homelab.grafana.enable;
+      config.homelab.immich.enable
+      && config.homelab.immich.metrics.enable
+      && config.homelab.alloy.present
+      && config.homelab.grafana.present;
     defaultText = lib.literalExpression ''
-      config.homelab.immich.enable && config.homelab.immich.metrics.enable && config.homelab.alloy.enable
-      && config.homelab.grafana.enable
+      config.homelab.immich.enable && config.homelab.immich.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
     '';
   };
   config = lib.mkMerge [

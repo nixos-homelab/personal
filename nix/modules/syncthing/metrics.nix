@@ -12,7 +12,7 @@ let
   cfg = config.homelab.syncthing;
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.syncthing.metrics.enable = lib.mkOption {
     description = ''
       Whether Alloy scrapes Syncthing's metrics. Off by default for privacy: they name peers by device ID and folders

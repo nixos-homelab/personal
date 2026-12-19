@@ -85,6 +85,7 @@
           let
             # Every module of this flake on
             testModules = lib.attrValues self.nixosModules ++ [
+              inputs.homelab-monitoring.nixosModules.alloy
               {
                 homelab = {
                   # Evaluates the metrics parts of the modules, off with Alloy
@@ -121,6 +122,7 @@
                     lib.attrValues inputs.homelab-shared.nixosModules
                     ++ testModules
                     ++ [
+                      inputs.homelab-monitoring.nixosModules.grafana
                       inputs.homelab-shared.lib.checks.fixture
                       { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
                       {

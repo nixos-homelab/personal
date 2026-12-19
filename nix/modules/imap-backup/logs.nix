@@ -6,7 +6,7 @@
   ...
 }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.imap-backup.enable {
     homelab.alloy.logs = {
       formats.ruby-logger = {
