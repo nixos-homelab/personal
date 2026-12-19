@@ -11,18 +11,6 @@
       j = ''namespace="syncthing"'';
     in
     {
-      options.homelab.syncthing.grafana.enable = lib.mkOption {
-        description = "Whether the Workload dashboard has Syncthing's rows.";
-        type = lib.types.bool;
-        default =
-          config.homelab.syncthing.enable
-          && config.homelab.syncthing.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.syncthing.enable && config.homelab.syncthing.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
-        '';
-      };
       config = lib.mkMerge [
         {
           homelab.grafana.home.areas.personal = {
@@ -30,7 +18,7 @@
             namespaces = lib.mkIf config.homelab.syncthing.enable [ "syncthing" ];
           };
         }
-        (lib.mkIf cfg.grafana.enable {
+        (lib.mkIf (cfg.enable && cfg.metrics.enable) {
           homelab.grafana.drilldown.rows.syncthing = {
             workload = "syncthing";
             row = g.row { title = "Syncthing"; } (

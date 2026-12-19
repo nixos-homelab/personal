@@ -11,18 +11,6 @@
       j = ''namespace="immich"'';
     in
     {
-      options.homelab.immich.grafana.enable = lib.mkOption {
-        description = "Whether the Workload dashboard has Immich's rows.";
-        type = lib.types.bool;
-        default =
-          config.homelab.immich.enable
-          && config.homelab.immich.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.immich.enable && config.homelab.immich.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
-        '';
-      };
       config = lib.mkMerge [
         {
           homelab.grafana.home.areas.personal = {
@@ -30,7 +18,7 @@
             namespaces = lib.mkIf config.homelab.immich.enable [ "immich" ];
           };
         }
-        (lib.mkIf cfg.grafana.enable {
+        (lib.mkIf (cfg.enable && cfg.metrics.enable) {
           homelab.grafana.drilldown.rows.immich = {
             workload = "immich";
             row = g.row { title = "Immich"; } (
