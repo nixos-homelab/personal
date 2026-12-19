@@ -14,8 +14,8 @@ in
     enable = lib.mkEnableOption "Immich";
   };
   imports = [
-    inputs.homelab-storage.nixosModules.postgresql
-    inputs.homelab-storage.nixosModules.redis
+    inputs.homelab-storage.nixosModules.postgresql-contract
+    inputs.homelab-storage.nixosModules.redis-contract
   ]
   ++ self.lib.importsApply [
     ./grafana.nix
@@ -27,12 +27,12 @@ in
     homelab.cluster.images = builtins.attrValues images;
     assertions = [
       {
-        assertion = config.homelab.postgresql.enable;
-        message = "Immich depends on the PostgreSQL service. Enable with `homelab.postgresql.enable=true`";
+        assertion = config.homelab.postgresql.present;
+        message = "Immich depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
       }
       {
-        assertion = config.homelab.redis.enable;
-        message = "Immich depends on the Redis service. Enable with `homelab.redis.enable=true`";
+        assertion = config.homelab.redis.present;
+        message = "Immich depends on the Redis service. Import `homelab-storage.nixosModules.redis` and enable it with `homelab.redis.enable=true`";
       }
     ];
     homelab.postgresql = {
@@ -54,10 +54,6 @@ in
     homelab.kubernetes.submodules.instances.immich = {
       submodule = "workload";
       args = {
-        allowEgress = [
-          "postgresql"
-          "redis"
-        ];
         dataPath = "/data";
         ingressPort = 2283;
         ports = {

@@ -86,8 +86,12 @@
             # Every module of this flake on
             testModules = lib.attrValues self.nixosModules ++ [
               inputs.homelab-monitoring.nixosModules.alloy
+              inputs.homelab-storage.nixosModules.postgresql
+              inputs.homelab-storage.nixosModules.redis
               {
                 homelab = {
+                  postgresql.enable = true;
+                  redis.enable = true;
                   # Evaluates the metrics parts of the modules, off with Alloy
                   alloy.enable = true;
                   syncthing.enable = true;
