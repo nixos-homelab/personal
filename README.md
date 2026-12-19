@@ -24,9 +24,10 @@ For the full list of module options, see [the documentation](https://nixos-homel
 { inputs, ... }:
 {
   imports = [ inputs.homelab-personal.nixosModules.immich ];
-  config.homelab.immich.enable = true;
 }
 ```
+
+Importing a module turns its workload on; `homelab.<name>.enable = false` turns it off.
 
 ## Modules
 

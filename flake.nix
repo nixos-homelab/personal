@@ -86,11 +86,6 @@
               inputs.homelab-storage.nixosModules.redis
               {
                 homelab = {
-                  postgresql.enable = true;
-                  redis.enable = true;
-                  syncthing.enable = true;
-                  immich.enable = true;
-                  imap-backup.enable = true;
                   imap-backup.accounts.example = {
                     username = "user@example.org";
                     server = "imap.example.org";

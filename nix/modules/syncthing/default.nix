@@ -38,7 +38,9 @@ in
         inputs.homelab-shared.nixosModules.homepage-contract
       ];
       options.homelab.syncthing = {
-        enable = lib.mkEnableOption "Syncthing";
+        enable = lib.mkEnableOption "Syncthing" // {
+          default = true;
+        };
       };
       config = lib.mkIf cfg.enable {
         homelab.cluster.images = builtins.attrValues images;

@@ -25,7 +25,9 @@ in
         inputs.setup-secrets.nixosModules.default
       ];
       options.homelab.immich = {
-        enable = lib.mkEnableOption "Immich";
+        enable = lib.mkEnableOption "Immich" // {
+          default = true;
+        };
       };
       config = lib.mkIf cfg.enable {
         homelab.cluster.images = builtins.attrValues images;

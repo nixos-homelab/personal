@@ -24,7 +24,9 @@
         inputs.homelab-monitoring.nixosModules.grafana-contract
       ];
       options.homelab.imap-backup = {
-        enable = lib.mkEnableOption "imap-backup";
+        enable = lib.mkEnableOption "imap-backup" // {
+          default = true;
+        };
         accounts = lib.mkOption {
           description = "Attrset of named accounts to back up";
           type = lib.types.attrsOf (
