@@ -146,15 +146,9 @@
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/personal/blob/main";
                 prefixGroups = {
-                  syncthing = [
-                    "homelab.syncthing"
-                    "homelab.homepage.integrations.syncthing"
-                  ];
+                  syncthing = [ "homelab.syncthing" ];
                   imap-backup = [ "homelab.imap-backup" ];
-                  immich = [
-                    "homelab.immich"
-                    "homelab.homepage.integrations.immich"
-                  ];
+                  immich = [ "homelab.immich" ];
                   homepage = [ "homelab.homepage.sections" ];
                 };
               };
