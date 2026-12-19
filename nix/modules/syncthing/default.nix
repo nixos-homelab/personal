@@ -84,7 +84,8 @@ in
             services.syncthing-sync = {
               metadata = {
                 inherit labels;
-                annotations."external-dns.alpha.kubernetes.io/hostname" = "syncthing-sync.${config.homelab.workloads.domain}";
+                annotations."external-dns.alpha.kubernetes.io/hostname" =
+                  "syncthing-sync.${config.homelab.workloads.domain}";
               };
               spec = {
                 type = "LoadBalancer";
