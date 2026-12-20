@@ -145,7 +145,7 @@
                 "immich"
                 "syncthing"
               ] self.nixosModules;
-              host = ./nix/host.nix;
+              hosts.immich = ./nix/hosts/immich.nix;
               readme = ./README.md;
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
