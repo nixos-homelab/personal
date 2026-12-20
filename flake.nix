@@ -103,15 +103,6 @@
                 homelab-personal = self;
               };
             };
-            # The same without the host files, with the PostgreSQL and Redis that Immich asserts on
-            testModules =
-              features
-              ++ [
-                inputs.homelab-storage.nixosModules.postgresql
-                inputs.homelab-storage.nixosModules.redis
-                exampleAccount
-              ]
-              ++ monitored;
           in
           {
             # One lock node per homelab repo
@@ -146,10 +137,9 @@
               hosts.immich = ./nix/hosts/immich.nix;
               readme = ./README.md;
             };
-            checks.manifests = inputs.homelab-shared.lib.checks.manifests {
-              inherit pkgs;
-              modules = testModules;
-            };
+            checks.manifests = inputs.homelab-shared.lib.checks.manifests (
+              checkArgs // { modules = hostModules ++ monitored; }
+            );
             # The workloads with the contracts of homepage, Alloy, Grafana, Loki and Mimir and none of their implementations
             checks.without-providers = inputs.homelab-monitoring.lib.providers.check (
               checkArgs // { modules = hostModules; }
