@@ -200,7 +200,7 @@
                       or (.kind == "Service" and ([.spec.ports[]? | select(.name // "" | test("metrics"))] | length > 0))
                       or ([.. | select(tag == "!!map") | select(has("image") and (.name | tag == "!!str"))
                         | select(.name | test("exporter"))] | length > 0))
-                    | (.metadata.namespace // "") + "/" + .kind + "/" + .metadata.name' ${config.homelab.cluster.payload}/*.yaml || true)
+                    | (.metadata.namespace // "") + "/" + .kind + "/" + .metadata.name' ${config.homelab.cluster.payload}/*.yaml)
                   if [[ -n $scraped ]]; then
                     printf "Deployed for Alloy to scrape:\n%s\n" "$scraped" >&2
                     exit 1
