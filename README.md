@@ -23,12 +23,13 @@ For the full list of module options, see [the documentation](https://nixos-homel
 A host sets what the [setup of shared](https://github.com/nixos-homelab/shared#setup) names, and the
 features of this flake it runs are imported from `inputs.homelab-personal.nixosModules`.
 
-A host that runs immich adds the PostgreSQL and Redis of [storage](https://github.com/nixos-homelab/storage):
+A host that runs immich imports it together with the PostgreSQL and Redis of [storage](https://github.com/nixos-homelab/storage):
 
 ```nix
 { inputs, ... }:
 {
   imports = [
+    inputs.homelab-personal.nixosModules.immich
     inputs.homelab-storage.nixosModules.postgresql
     inputs.homelab-storage.nixosModules.redis
   ];
