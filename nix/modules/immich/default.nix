@@ -35,11 +35,11 @@ in
         assertions = [
           {
             assertion = config.homelab.postgresql.present;
-            message = "Immich depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
+            message = "Immich depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and leave `homelab.postgresql.enable` on";
           }
           {
             assertion = config.homelab.redis.present;
-            message = "Immich depends on the Redis service. Import `homelab-storage.nixosModules.redis` and enable it with `homelab.redis.enable=true`";
+            message = "Immich depends on the Redis service. Import `homelab-storage.nixosModules.redis` and leave `homelab.redis.enable` on";
           }
         ];
         homelab.postgresql = {
