@@ -20,8 +20,10 @@
     in
     {
       imports = [
+        inputs.homelab-shared.nixosModules.cluster
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        inputs.setup-secrets.nixosModules.default
       ];
       options.homelab.imap-backup = {
         enable = lib.mkEnableOption "imap-backup" // {
