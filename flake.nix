@@ -159,6 +159,10 @@
             checks.logs = inputs.homelab-monitoring.lib.logs.check (
               checkArgs // { modules = hostModules ++ monitored; }
             );
+            # The dashboards of this flake's workloads against the JSON schemas of the Grafana Foundation SDK
+            checks.dashboards = inputs.homelab-monitoring.lib.grafana.check (
+              checkArgs // { modules = hostModules ++ monitored ++ [ { homelab.grafana.enable = true; } ]; }
+            );
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
