@@ -80,30 +80,38 @@
         perSystem =
           { pkgs, lib, ... }:
           let
-            # Every module of this flake on, with the PostgreSQL and Redis that Immich asserts on
-            workloads = features ++ [
-              inputs.homelab-storage.nixosModules.postgresql
-              inputs.homelab-storage.nixosModules.redis
-              {
-                homelab = {
-                  imap-backup.accounts.example = {
-                    username = "user@example.org";
-                    server = "imap.example.org";
-                  };
-                };
-              }
-            ];
-            # The same with Alloy and homepage on
-            testModules = workloads ++ [
+            exampleAccount = {
+              homelab.imap-backup.accounts.example = {
+                username = "user@example.org";
+                server = "imap.example.org";
+              };
+            };
+            # Homepage and Alloy on, which evaluates the metrics parts of the modules
+            monitored = [
               inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
-              {
-                homelab = {
-                  # Evaluates the metrics parts of the modules, off with Alloy
-                  alloy.enable = true;
-                };
-              }
+              { homelab.alloy.enable = true; }
             ];
+            # Every module of this flake on, the host files of the README for what they need from other flakes
+            hostModules = features ++ [
+              ./nix/hosts/immich.nix
+              exampleAccount
+            ];
+            checkArgs = {
+              inherit pkgs;
+              inputs = inputs // {
+                homelab-personal = self;
+              };
+            };
+            # The same without the host files, with the PostgreSQL and Redis that Immich asserts on
+            testModules =
+              features
+              ++ [
+                inputs.homelab-storage.nixosModules.postgresql
+                inputs.homelab-storage.nixosModules.redis
+                exampleAccount
+              ]
+              ++ monitored;
           in
           {
             # One lock node per homelab repo
@@ -117,10 +125,9 @@
               touch $out
             '';
             # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
-            checks.promql = inputs.homelab-monitoring.lib.alerts.check {
-              inherit pkgs;
-              modules = testModules ++ [ { homelab.grafana.enable = true; } ];
-            };
+            checks.promql = inputs.homelab-monitoring.lib.alerts.check (
+              checkArgs // { modules = hostModules ++ monitored ++ [ { homelab.grafana.enable = true; } ]; }
+            );
             # Each workload feature evaluates with k3s and the host modules of shared and of the README, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
               inherit pkgs;
@@ -140,15 +147,13 @@
               modules = testModules;
             };
             # The workloads with the contracts of homepage, Alloy, Grafana, Loki and Mimir and none of their implementations
-            checks.without-providers = inputs.homelab-monitoring.lib.providers.check {
-              inherit pkgs;
-              modules = workloads;
-            };
+            checks.without-providers = inputs.homelab-monitoring.lib.providers.check (
+              checkArgs // { modules = hostModules; }
+            );
             # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
-            checks.logs = inputs.homelab-monitoring.lib.logs.check {
-              inherit pkgs;
-              modules = testModules;
-            };
+            checks.logs = inputs.homelab-monitoring.lib.logs.check (
+              checkArgs // { modules = hostModules ++ monitored; }
+            );
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
